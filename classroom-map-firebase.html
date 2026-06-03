@@ -99,7 +99,16 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .dot-done{background:var(--go)}.dot-help{background:var(--accent2)}.dot-card{background:var(--blue)}
 
 /* FLOOR */
-.floor{position:relative;margin:0 20px 24px;height:var(--floor-h,640px);min-height:580px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:12px;overflow:visible}
+.floor{position:relative;margin:0 20px 24px;height:var(--floor-h,640px);min-height:580px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:12px;overflow:hidden}
+
+/* SCENE BACKGROUND (stadium map) */
+.floor-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.92}
+.floor>.station{z-index:2}
+.floor>.floor-links{z-index:1}
+.map-badge{font-size:13px;font-weight:700;color:var(--go);background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.3);border-radius:8px;padding:6px 12px}
+/* zone label on each station card — names the stadium area it occupies */
+.station-zone{font-size:10px;font-weight:800;letter-spacing:.4px;color:var(--go);background:rgba(62,207,142,.13);border:1px solid rgba(62,207,142,.28);border-radius:999px;padding:2px 8px;display:inline-block;margin-bottom:5px}
+.station.is-bonus .station-zone{color:var(--purple);background:rgba(192,132,252,.14);border-color:rgba(192,132,252,.3)}
 body.docked .floor{padding-bottom:250px}
 body.station-min .floor{padding-bottom:90px}
 
@@ -124,6 +133,50 @@ body.station-min .floor{padding-bottom:90px}
 .station:hover .station-del{opacity:1}
 .station-edit{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(108,99,255,.18);border:none;cursor:pointer;display:grid;place-items:center;font-size:11px;color:var(--accent);opacity:0;transition:opacity .2s}
 .station:hover .station-edit{opacity:1}
+
+/* ── STATION LINK CONNECTORS (SVG overlay) ── */
+.floor-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.floor>.station{z-index:1}
+.link-line{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2.5;stroke-dasharray:7 7}
+.link-line.link-open{stroke:var(--go);stroke-dasharray:none;stroke-width:3;filter:drop-shadow(0 0 3px rgba(62,207,142,.5))}
+.link-line.link-done{stroke:var(--go);opacity:.5;stroke-dasharray:none}
+.link-arrow{fill:rgba(255,255,255,.18)}
+.link-arrow.la-open{fill:var(--go)}
+.link-arrow.la-done{fill:var(--go);opacity:.5}
+.link-dot{fill:var(--surface);stroke:rgba(255,255,255,.18);stroke-width:2}
+.link-dot.ld-open{stroke:var(--go);fill:rgba(62,207,142,.2)}
+.link-dot.ld-done{stroke:var(--go);fill:var(--go)}
+
+/* ── LOCKED STATION ── */
+.station.is-locked{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+.station.is-locked:hover{transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.station-lock{position:absolute;top:8px;left:10px;font-size:13px;opacity:.7}
+.station.is-unlocked-next{border-top-color:var(--go)!important;box-shadow:0 0 0 2px rgba(62,207,142,.35),0 8px 24px rgba(0,0,0,.4);animation:pulseNext 1.6s infinite}
+@keyframes pulseNext{0%,100%{box-shadow:0 0 0 2px rgba(62,207,142,.35),0 8px 24px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(62,207,142,.1),0 8px 24px rgba(0,0,0,.4)}}
+
+/* ── STATION DOCUMENT LINKS ── */
+.station-docs{display:flex;flex-direction:column;gap:3px;margin:2px 0 6px}
+.station-doc-link{font-size:10px;color:var(--blue);text-decoration:none;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station-doc-link:hover{text-decoration:underline}
+.dock-docs{background:rgba(77,171,247,.08);border:1px solid rgba(77,171,247,.22);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.dock-docs .dd-label{font-size:10px;font-weight:700;color:var(--blue);letter-spacing:1px;margin-bottom:6px}
+.dock-docs a{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--blue);text-decoration:none;padding:5px 0;border-bottom:1px solid rgba(77,171,247,.1)}
+.dock-docs a:last-child{border-bottom:none}
+.dock-docs a:hover{text-decoration:underline}
+body.station-min .dock-docs{display:none}
+/* doc editor rows in modal/prompt */
+.doc-rows{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.doc-row{display:flex;gap:6px}
+.doc-row input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-family:'DM Sans';outline:none}
+.doc-row input:focus{border-color:var(--accent)}
+.doc-row .doc-del{background:rgba(255,107,107,.15);color:var(--accent2);border:none;border-radius:8px;padding:0 12px;cursor:pointer;font-size:14px}
+.doc-add-btn{align-self:flex-start;margin-top:4px}
+.seq-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer}
+.seq-toggle input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+/* TOAST */
+#cmToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--go);border-radius:12px;padding:12px 20px;font-size:14px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.55);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
+#cmToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* CHIPS */
 .chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
@@ -238,6 +291,8 @@ body.theme-cork .dash-overlay,body.theme-whiteboard .dash-overlay,body.theme-pap
 .drow-card{font-size:11px}
 /* station row */
 .dst{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:9px 12px}
+.dst-bonus{border-color:rgba(192,132,252,.45);background:linear-gradient(160deg,rgba(192,132,252,.12),var(--surface2))}
+.dst-newtag{font-size:8px;font-weight:800;letter-spacing:.6px;background:var(--purple);color:#fff;border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .dst-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .dst-name{font-weight:700;font-size:14px}
 .dst-count{font-size:11px;color:var(--muted);font-weight:700}
@@ -325,6 +380,8 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
   <div id="teacherPanel" class="teacher-panel hide">
     <div class="t-grp"><label>THEME</label><div class="theme-swatches" id="themeSwatches"></div></div>
     <div class="t-divider"></div>
+    <div class="t-grp"><label>MAP</label><span class="map-badge">🏟️ Sports Stadium</span></div>
+    <div class="t-divider"></div>
     <div class="t-grp">
       <label>STATIONS</label>
       <input type="number" id="numStations" min="2" max="12" value="6">
@@ -335,6 +392,10 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
       <button class="btn btn-go btn-sm" id="showDashBtn">📊 Dashboard</button>
       <button class="btn btn-purple btn-sm" id="addBonusBtn">＋ Add Station</button>
       <button class="btn btn-ghost btn-sm" id="showBoardBtn">📋 Clarification Board</button>
+    </div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <label class="seq-toggle"><input type="checkbox" id="seqToggle"> 🔒 Sequential mode</label>
     </div>
     <div class="t-divider"></div>
     <div class="t-grp">
@@ -382,6 +443,11 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
       <div class="dtc-label">📋 TASK</div>
       <div id="dockTaskText"></div>
     </div>
+    <!-- Resource links (shown when station has docs) -->
+    <div id="dockDocs" class="dock-docs hide">
+      <div class="dd-label">📎 RESOURCES</div>
+      <div id="dockDocsList"></div>
+    </div>
     <div class="dock-body">
       <div class="actions">
         <button class="btn btn-accent full" id="aWork">📍 I'm working here</button>
@@ -417,6 +483,24 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
   </div>
 </div>
 
+<!-- ═══ EDIT STATION MODAL (rename + resource links) ═══ -->
+<div id="editStationModal" class="modal-overlay hide">
+  <div class="modal-box">
+    <h3>✏️ Edit Station</h3>
+    <p class="modal-sub" id="editStationSub">Rename this station and attach resource links.</p>
+    <div class="field"><label>STATION NAME</label>
+      <input id="editStationName" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label>RESOURCE LINKS (paste document / slides / video URLs)</label>
+      <div class="doc-rows" id="editDocRows"></div>
+      <button class="btn btn-ghost btn-sm doc-add-btn" id="editAddDoc">＋ Add link</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelEditStationBtn">Cancel</button>
+      <button class="btn btn-accent" id="saveEditStationBtn">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ ADD BONUS STATION MODAL ═══ -->
 <div id="addStationModal" class="modal-overlay hide">
   <div class="modal-box">
@@ -426,6 +510,10 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
       <input id="bonusName" placeholder="e.g. Extension Challenge" maxlength="40" autocomplete="off"></div>
     <div class="field"><label>TASK CARD (shown to students at this station)</label>
       <textarea id="bonusTask" placeholder="Describe the task students should complete here…" maxlength="500"></textarea></div>
+    <div class="field"><label>RESOURCE LINKS (optional — paste document/video URLs)</label>
+      <div class="doc-rows" id="bonusDocRows"></div>
+      <button class="btn btn-ghost btn-sm doc-add-btn" id="bonusAddDoc">＋ Add link</button>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="cancelBonusBtn">Cancel</button>
       <button class="btn btn-purple" id="saveBonusBtn">🚀 Push to class</button>
@@ -607,6 +695,17 @@ const $  = s => document.querySelector(s);
 const show = id => ['view-login','view-map'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
 const esc  = t => (t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+/* lightweight transient toast */
+let _toastTimer=null;
+function toast(msg){
+  let t=document.getElementById('cmToast');
+  if(!t){t=document.createElement('div');t.id='cmToast';document.body.appendChild(t);}
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
 /* ─── KEYS ─── */
 let classCode = '';
 const K_CFG   = ()  => 'cfg:'+classCode;
@@ -619,7 +718,7 @@ const kCode   = c   => 'code:'+c;
 
 /* ─── STATE ─── */
 let me={name:null,isTeacher:false};
-let cfg={numStations:6,theme:'dark',title:'The Classroom',stationNames:{}};
+let cfg={numStations:6,theme:'dark',title:'The Classroom',stationNames:{},sequential:false,stationDocs:{}};
 let bonusStations=[];   // [{id,name,task,ts}]
 let lastInviteId=null;  // track which invite we've seen
 let current={idx:null,isBonus:false};
@@ -633,6 +732,51 @@ function stationLabel(idx,total){
   return (custom&&String(custom).trim())?custom:defaultStationLabel(idx,total);
 }
 function stationKicker(idx,total){return idx===total?'FINAL · ACHIEVE':'STATION '+idx;}
+
+/* ─── SEQUENCE & UNLOCK LOGIC ─── */
+// The ordered path is simply station 1 → 2 → … → numStations.
+// In sequential mode a student may only OPEN station N once they have
+// marked station N-1 as "Finished". Bonus stations are always open
+// (they're invitations / extensions, not part of the linear path).
+// We track each student's set of completed station numbers.
+function unlockedSet(rec){
+  // A station i is unlocked if i===1 OR station (i-1) is in the student's done list.
+  const done=(rec&&Array.isArray(rec.done))?rec.done:[];
+  const s=new Set();
+  for(let i=1;i<=cfg.numStations;i++){
+    if(i===1||done.includes(i-1))s.add(i);
+  }
+  return s;
+}
+function isStationUnlocked(idx,rec){
+  if(!cfg.sequential)return true;
+  if(typeof idx==='string')return true;     // bonus stations are always open
+  return unlockedSet(rec).has(idx);
+}
+
+/* ─── URL / DOC HELPERS ─── */
+// Only allow http/https links to avoid javascript: and other injection.
+function safeUrl(u){
+  if(!u)return null;
+  let s=String(u).trim();
+  if(!s)return null;
+  if(!/^https?:\/\//i.test(s))s='https://'+s;
+  try{ const url=new URL(s); if(url.protocol!=='http:'&&url.protocol!=='https:')return null; return url.href; }
+  catch(e){ return null; }
+}
+function docLabelFromUrl(u){
+  try{ const url=new URL(u); const last=url.pathname.split('/').filter(Boolean).pop(); return decodeURIComponent(last||url.hostname); }
+  catch(e){ return u; }
+}
+// Resolve the doc list for a station id (number → cfg.stationDocs, bonus → bonus.docs)
+function docsFor(station,bonusData){
+  if(typeof station==='string'&&station.startsWith('b')){
+    const b=bonusData||bonusStations.find(x=>x.id===station);
+    return (b&&Array.isArray(b.docs))?b.docs:[];
+  }
+  const d=cfg.stationDocs&&cfg.stationDocs[station];
+  return Array.isArray(d)?d:[];
+}
 
 /* ─── THEMES ─── */
 const THEMES=[
@@ -705,7 +849,7 @@ async function doLogin(){
     if(storedBonus) bonusStations=storedBonus;
     applyTheme(cfg.theme);
     const existing=await sGet(kStu(name));
-    if(!existing) await sSet(kStu(name),{name,station:null,status:'idle',card:'none',ts:Date.now()});
+    if(!existing) await sSet(kStu(name),{name,station:null,status:'idle',card:'none',done:[],ts:Date.now()});
     // track current invite so we don't immediately re-show it
     const inv=await sGet(K_INVITE());
     if(inv) lastInviteId=inv.bonusId;
@@ -723,7 +867,7 @@ function renderBar(){
     stopPoll(); me={name:null,isTeacher:false}; classCode=''; bonusStations=[]; lastInviteId=null;
     const b=document.body; b.classList.remove('docked','station-min');
     THEMES.forEach(t=>b.classList.remove('theme-'+t.id));
-    ['taskDock','teacherChat','addStationModal','boardOverlay','dashOverlay'].forEach(id=>$('#'+id).classList.add('hide'));
+    ['taskDock','teacherChat','addStationModal','editStationModal','boardOverlay','dashOverlay'].forEach(id=>$('#'+id).classList.add('hide'));
     dashOpen=false;
     chatTarget=null; show('view-login');
     ['nameInput','codeInput','teacherNameInput','classCodeInput'].forEach(id=>{const el=$('#'+id);if(el)el.value='';});
@@ -756,7 +900,14 @@ function buildThemeBar(){
     bar.appendChild(b);
   });
   $('#numStations').value=cfg.numStations;
+  const seq=$('#seqToggle'); if(seq)seq.checked=!!cfg.sequential;
 }
+
+$('#seqToggle').onchange=async function(){
+  cfg.sequential=this.checked;
+  await sSet(K_CFG(),cfg);
+  refresh();
+};
 
 $('#applyNum').onclick=async()=>{
   const n=Math.max(2,Math.min(12,parseInt($('#numStations').value)||6));
@@ -786,23 +937,46 @@ $('#resetAll').onclick=async()=>{
   $('#teacherChat').classList.add('hide'); chatTarget=null; refresh();
 };
 
+/* ─── DOC-ROW EDITOR (reusable) ─── */
+function makeDocRow(container,url){
+  const row=document.createElement('div');
+  row.className='doc-row';
+  row.innerHTML=`<input type="text" placeholder="https://… (Google Doc, slides, video, PDF link)" value="${esc(url||'')}">
+    <button class="doc-del" title="Remove">✕</button>`;
+  row.querySelector('.doc-del').onclick=()=>row.remove();
+  container.appendChild(row);
+  return row;
+}
+function readDocRows(container){
+  const out=[];
+  container.querySelectorAll('.doc-row input').forEach(inp=>{
+    const u=safeUrl(inp.value);
+    if(u)out.push({url:u,label:docLabelFromUrl(u)});
+  });
+  return out;
+}
+
 /* ─── ADD BONUS STATION ─── */
 $('#addBonusBtn').onclick=()=>{
   $('#bonusName').value=''; $('#bonusTask').value='';
+  $('#bonusDocRows').innerHTML='';
+  makeDocRow($('#bonusDocRows'),'');
   $('#addStationModal').classList.remove('hide');
   setTimeout(()=>$('#bonusName').focus(),50);
 };
+$('#bonusAddDoc').onclick=()=>makeDocRow($('#bonusDocRows'),'');
 $('#cancelBonusBtn').onclick=()=>$('#addStationModal').classList.add('hide');
 $('#saveBonusBtn').onclick=async()=>{
   const NAME_MAX=40, TASK_MAX=500, MAX_BONUS=12;
   const name=$('#bonusName').value.trim().slice(0,NAME_MAX);
   const task=$('#bonusTask').value.trim().slice(0,TASK_MAX);
+  const docs=readDocRows($('#bonusDocRows')).slice(0,8);
   if(!name){$('#bonusName').focus();return;}
   if(bonusStations.length>=MAX_BONUS){
     alert('You can have at most '+MAX_BONUS+' added stations. Remove one before adding another.');
     return;
   }
-  const bonus={id:'b'+Date.now(),name,task,ts:Date.now()};
+  const bonus={id:'b'+Date.now(),name,task,docs,ts:Date.now()};
   bonusStations.push(bonus);
   await sSet(K_BONUS(),bonusStations);
   // push invite so students get notified
@@ -917,16 +1091,17 @@ async function renderDashboard(){
   const byStation={};
   students.forEach(s=>{if(s.station!=null)(byStation[s.station]=byStation[s.station]||[]).push(s);});
   const rows=[];
-  for(let i=1;i<=cfg.numStations;i++)rows.push({id:i,name:stationLabel(i,cfg.numStations)});
-  bonusStations.forEach(b=>rows.push({id:b.id,name:b.name+' ✨'}));
+  // Added (bonus) stations appear FIRST, so newly-added work is most visible.
+  bonusStations.forEach(b=>rows.push({id:b.id,name:b.name,bonus:true}));
+  for(let i=1;i<=cfg.numStations;i++)rows.push({id:i,name:stationLabel(i,cfg.numStations),bonus:false});
   $('#dashStations').innerHTML=rows.map(r=>{
     const occ=byStation[r.id]||[];
     const chips=occ.map(s=>{
       const st=statusOf(s);
       return `<span class="drow-tag ${st==='busy'?'tag-busy':st==='done'?'tag-done':st==='help'?'tag-help':'tag-idle'}">${esc(s.name)}</span>`;
     }).join('');
-    return `<div class="dst">
-      <div class="dst-top"><span class="dst-name">${esc(r.name)}</span><span class="dst-count">${occ.length} student${occ.length===1?'':'s'}</span></div>
+    return `<div class="dst${r.bonus?' dst-bonus':''}">
+      <div class="dst-top"><span class="dst-name">${r.bonus?'✨ ':''}${esc(r.name)}${r.bonus?' <span class="dst-newtag">ADDED</span>':''}</span><span class="dst-count">${occ.length} student${occ.length===1?'':'s'}</span></div>
       ${occ.length?`<div class="dst-occ">${chips}</div>`:'<div class="dst-empty">empty</div>'}
     </div>`;
   }).join('');
@@ -954,26 +1129,87 @@ async function renderDashboard(){
 }
 
 /* ─── LAYOUT ─── */
-function layout(n){
-  const p={
-    2:[[22,36],[60,36]],3:[[16,28],[50,52],[72,24]],
-    4:[[14,20],[62,16],[14,60],[62,60]],5:[[12,16],[56,12],[34,42],[12,68],[60,66]],
-    6:[[10,14],[40,10],[70,18],[12,60],[44,64],[72,56]],
-    7:[[8,12],[38,8],[68,14],[10,42],[56,42],[16,70],[60,70]],
-    8:[[8,10],[36,6],[64,12],[8,38],[62,36],[10,66],[38,70],[68,66]],
-    9:[[6,8],[32,4],[62,10],[6,34],[36,38],[66,32],[8,62],[36,66],[66,60]],
-    10:[[6,6],[30,2],[60,8],[6,32],[34,36],[64,30],[6,60],[32,64],[62,58],[36,84]],
-    11:[[4,4],[28,0],[56,4],[4,28],[32,32],[60,26],[4,56],[28,60],[58,54],[16,78],[48,80]],
-    12:[[4,2],[26,0],[52,2],[4,26],[28,30],[56,24],[4,54],[26,58],[54,52],[8,76],[34,78],[60,72]],
-  };
-  return p[n]||p[6];
+/* ─── SPORTS STADIUM MAP ───
+   The classroom map IS a sports stadium. Every station is anchored to a
+   named area of the stadium (centre circle, penalty boxes, stands, corners,
+   dugouts, the track…). Stations no longer float on an abstract grid — each
+   one occupies a real zone on the pitch, so the path reads as a tour of the
+   ground. Coordinates are CENTRES expressed as [left%, top%]; the render
+   converts them to a top-left card anchor.
+
+   Zone order is deliberately a sensible walking route around the ground:
+   kick-off in the middle, out to each goal, into the stands and corners,
+   finishing on the running track. */
+const STADIUM_ZONES=[
+  {key:'centre',    name:'Centre Circle', icon:'⚽', cx:50, cy:48},
+  {key:'westgoal',  name:'West Goal',     icon:'🥅', cx:15, cy:48},
+  {key:'eastgoal',  name:'East Goal',     icon:'🥅', cx:85, cy:48},
+  {key:'northstand',name:'North Stand',   icon:'🎟️', cx:50, cy:15},
+  {key:'southstand',name:'South Stand',   icon:'📣', cx:50, cy:82},
+  {key:'nwcorner',  name:'NW Corner',     icon:'🚩', cx:20, cy:20},
+  {key:'necorner',  name:'NE Corner',     icon:'🚩', cx:80, cy:20},
+  {key:'swcorner',  name:'SW Corner',     icon:'🚩', cx:20, cy:76},
+  {key:'secorner',  name:'SE Corner',     icon:'🚩', cx:80, cy:76},
+  {key:'dugout',    name:'Dugout',        icon:'🪑', cx:35, cy:62},
+  {key:'pressbox',  name:'Press Box',     icon:'🎤', cx:65, cy:62},
+  {key:'track',     name:'Running Track',  icon:'🏃', cx:50, cy:96},
+];
+// Added (bonus) stations get their own perimeter zones (concourse / gates),
+// laid across the very top so they read as "extra" venues around the ground.
+function bonusZone(idx,total){
+  const perRow=Math.min(Math.max(total,1),5);
+  const col=idx%perRow, row=Math.floor(idx/perRow);
+  const slotW=92/perRow;
+  const cx=Math.max(8,Math.min(92, 4+slotW*col+slotW/2));
+  const cy=6+row*15;
+  return {name:'Concourse', icon:'🎪', cx, cy};
+}
+// How far DOWN the main pitch is pushed to clear the added-station band.
+function bonusBandPush(){
+  if(!bonusStations.length)return 0;
+  const perRow=Math.min(Math.max(bonusStations.length,1),5);
+  return 13*Math.ceil(bonusStations.length/perRow);
 }
 
-// Bonus stations go around the outer edge — positions beyond the main layout
-function bonusPos(idx){
-  // Place bonus stations along the bottom, slightly overlapping
-  const margin=[10,22,34,46,58,70];
-  return [margin[idx%margin.length]||10, 88];
+// Draw the stadium background INCLUDING outlined zone areas, so each
+// station visibly sits inside a marked region of the ground.
+function drawStadium(floor, push){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','floor-scene');
+  svg.setAttribute('viewBox','0 0 1000 640');
+  svg.setAttribute('preserveAspectRatio','none');
+  // pushY shifts the pitch graphics down in step with the stations.
+  const pY=(push/100)*640;
+  svg.innerHTML=`
+    <rect x="0" y="0" width="1000" height="640" fill="rgba(62,207,142,.08)"/>
+    <g transform="translate(0,${pY})">
+      <!-- stand / tribune backdrop -->
+      <rect x="20" y="${20}" width="960" height="${600-push*6}" rx="22"
+            fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+      <!-- pitch -->
+      <rect x="120" y="120" width="760" height="380" rx="10"
+            fill="rgba(62,207,142,.14)" stroke="rgba(255,255,255,.30)" stroke-width="4"/>
+      <!-- mowing stripes -->
+      <g fill="rgba(255,255,255,.03)">
+        <rect x="120" y="120" width="95" height="380"/>
+        <rect x="310" y="120" width="95" height="380"/>
+        <rect x="500" y="120" width="95" height="380"/>
+        <rect x="690" y="120" width="95" height="380"/>
+      </g>
+      <g stroke="rgba(255,255,255,.40)" stroke-width="3" fill="none">
+        <line x1="500" y1="120" x2="500" y2="500"/>
+        <circle cx="500" cy="310" r="62"/>
+        <rect x="120" y="220" width="70" height="180"/>
+        <rect x="810" y="220" width="70" height="180"/>
+        <rect x="120" y="270" width="28" height="80"/>
+        <rect x="852" y="270" width="28" height="80"/>
+      </g>
+      <!-- running track ring -->
+      <ellipse cx="500" cy="310" rx="455" ry="250" fill="none"
+               stroke="rgba(245,166,35,.30)" stroke-width="10" stroke-dasharray="2 0"/>
+    </g>`;
+  floor.appendChild(svg);
 }
 
 /* ─── REFRESH ─── */
@@ -1009,6 +1245,11 @@ async function refresh(){
   const byStation={};
   students.forEach(s=>{if(s.station)(byStation[s.station]=byStation[s.station]||[]).push(s);});
 
+  // My own record (students) — drives sequential unlock state.
+  const myRec=(!me.isTeacher)?students.find(s=>s.name===me.name)||null:null;
+  const myDone=(myRec&&Array.isArray(myRec.done))?myRec.done:[];
+  const myUnlocked=(!me.isTeacher&&cfg.sequential)?unlockedSet(myRec):null;
+
   // Help banner (teacher)
   const helpers=students.filter(s=>s.status==='help');
   const hb=$('#helpBanner');
@@ -1040,20 +1281,94 @@ async function refresh(){
     } else chatB.classList.add('hide');
   } else chatB.classList.add('hide');
 
-  // Draw floor
-  const pos=layout(cfg.numStations);
+  // Draw floor — the map IS a sports stadium; each station sits on a zone.
   const floor=$('#floor'); floor.innerHTML='';
+  const push=bonusBandPush();
+
+  // Resolve a zone for each main station (wraps if numStations > zones).
+  const zoneFor=i=>STADIUM_ZONES[i % STADIUM_ZONES.length];
+  // Convert a zone centre [cx,cy in %] to a top-left card anchor [left%,top%].
+  // Card ≈ 172px wide / ≈150px tall on an 1000×640 floor → ~8.6% / ~12% half-extents.
+  const HALF_W=8.6, HALF_H=11;
+  const anchorFromCentre=(cx,cy)=>[
+    Math.max(1,Math.min(82, cx-HALF_W)),
+    Math.max(0,Math.min(84, cy-HALF_H))
+  ];
+  // Build positions for main stations from their zones, pushed down by band.
+  const pos=[];
+  for(let i=0;i<cfg.numStations;i++){
+    const z=zoneFor(i);
+    pos.push(anchorFromCentre(z.cx, z.cy+push));
+  }
+
+  // Render the stadium background (the only scene), shifted with the pitch.
+  drawStadium(floor, push);
 
   // Size the floor so the lowest-positioned stations are never clipped.
-  // Station cards are ~172px wide and roughly ~150px tall; the largest top%
-  // used by the layout/bonus rows is ~88%, so we need height such that
-  // 0.88*H + cardHeight fits comfortably.
-  const usedTops=pos.slice(0,cfg.numStations).map(p=>p[1]);
-  if(bonusStations.length)usedTops.push(88);
-  const maxTop=Math.max(36,...usedTops);
+  const usedTops=pos.map(p=>p[1]);
+  if(bonusStations.length)usedTops.push(push);
+  const maxTop=Math.max(36,...usedTops,(96+push)-HALF_H); // track zone sits low
   const CARD_H=170, PAD=40;
-  const floorH=Math.max(580,Math.round((CARD_H+PAD)/(1-maxTop/100)));
+  const floorH=Math.max(620,Math.round((CARD_H+PAD)/(1-maxTop/100)));
   floor.style.setProperty('--floor-h',floorH+'px');
+
+  // ── Draw the connector links (1→2→…→N) as an SVG overlay ──
+  // Station card is 172px wide; cards are anchored top-left at the
+  // layout %, so a connector should run from one card's centre to the next.
+  // We approximate each card centre as (left% , top%) offset by half a card.
+  if(cfg.numStations>=2){
+    const svgNS='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('class','floor-links');
+    svg.setAttribute('preserveAspectRatio','none');
+    // We position points in pixel space using the floor's rendered size.
+    const fw=floor.clientWidth||floor.offsetWidth||800;
+    const fh=floorH;
+    svg.setAttribute('viewBox',`0 0 ${fw} ${fh}`);
+    const CARD_W=172, halfH=78;   // approx half card height for vertical centring
+    const centre=i=>{
+      const p=pos[i]||[10,14];
+      const x=(p[0]/100)*fw + CARD_W/2;
+      const y=(p[1]/100)*fh + halfH;
+      return [Math.min(Math.max(x,12),fw-12), Math.min(Math.max(y,12),fh-12)];
+    };
+    // arrow marker defs
+    const defs=document.createElementNS(svgNS,'defs');
+    svg.appendChild(defs);
+    for(let i=0;i<cfg.numStations-1;i++){
+      const a=centre(i), b=centre(i+1);
+      const fromIdx=i+1, toIdx=i+2;
+      // link state: done if (teacher? n/a) student has finished fromIdx; open if fromIdx done and toIdx not yet
+      let cls='link-line', dotCls='link-dot', arrCls='link-arrow';
+      if(!me.isTeacher&&cfg.sequential){
+        if(myDone.includes(fromIdx)&&myDone.includes(toIdx)){cls+=' link-done';dotCls+=' ld-done';arrCls+=' la-done';}
+        else if(myDone.includes(fromIdx)){cls+=' link-open';dotCls+=' ld-open';arrCls+=' la-open';}
+      }
+      // line
+      const line=document.createElementNS(svgNS,'line');
+      line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
+      line.setAttribute('x2',b[0]);line.setAttribute('y2',b[1]);
+      line.setAttribute('class',cls);
+      svg.appendChild(line);
+      // arrowhead near the destination
+      const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      const ax=b[0]-Math.cos(ang)*22, ay=b[1]-Math.sin(ang)*22;
+      const sz=7;
+      const p1=[ax+Math.cos(ang)*sz, ay+Math.sin(ang)*sz];
+      const p2=[ax+Math.cos(ang+2.5)*sz, ay+Math.sin(ang+2.5)*sz];
+      const p3=[ax+Math.cos(ang-2.5)*sz, ay+Math.sin(ang-2.5)*sz];
+      const tri=document.createElementNS(svgNS,'polygon');
+      tri.setAttribute('points',`${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`);
+      tri.setAttribute('class',arrCls);
+      svg.appendChild(tri);
+      // small node dot at the origin
+      const dot=document.createElementNS(svgNS,'circle');
+      dot.setAttribute('cx',a[0]);dot.setAttribute('cy',a[1]);dot.setAttribute('r',5);
+      dot.setAttribute('class',dotCls);
+      svg.appendChild(dot);
+    }
+    floor.appendChild(svg);
+  }
   for(let i=0;i<cfg.numStations;i++){
     const idx=i+1;
     const occ=byStation[idx]||[];
@@ -1061,8 +1376,13 @@ async function refresh(){
     const hasCard=occ.some(s=>s.card&&s.card!=='none');
     const allDone=occ.length>0&&occ.every(s=>s.status==='done');
     const isFinal=idx===cfg.numStations;
+    // Sequential gating (students only)
+    const locked=(!me.isTeacher&&cfg.sequential&&myUnlocked&&!myUnlocked.has(idx));
+    const isNextUp=(!me.isTeacher&&cfg.sequential&&!locked&&!myDone.includes(idx)&&idx!==1&&myDone.includes(idx-1));
+    const docs=docsFor(idx);
+    const zone=zoneFor(i);
     const el=document.createElement('div');
-    el.className='station'+(hasHelp?' has-help':'')+(hasCard&&!hasHelp?' has-card':'')+(isFinal?' is-final':'');
+    el.className='station'+(hasHelp?' has-help':'')+(hasCard&&!hasHelp?' has-card':'')+(isFinal?' is-final':'')+(locked?' is-locked':'')+(isNextUp?' is-unlocked-next':'');
     if(pos[i]){el.style.left=pos[i][0]+'%';el.style.top=pos[i][1]+'%';}
     el.style.borderTopColor=hasHelp?'var(--accent2)':hasCard?'var(--blue)':occ.length?(allDone?'var(--go)':'var(--warn)'):'rgba(255,255,255,.15)';
     const chips=occ.map(s=>{
@@ -1072,15 +1392,28 @@ async function refresh(){
       const clk=me.isTeacher?` chip-clickable" data-n="${encodeURIComponent(s.name)}`:'';
       return `<span class="chip chip-${st}${mine}${clk}">${esc(s.name)}${cardMark}</span>`;
     }).join('')||'<span style="font-size:10px;opacity:.3">empty</span>';
+    // resource links shown on card (max 2 to keep cards compact)
+    const docHtml=docs.length?`<div class="station-docs">${docs.slice(0,2).map(d=>
+      `<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
+    ).join('')}${docs.length>2?`<span class="station-doc-link" style="opacity:.6">+${docs.length-2} more</span>`:''}</div>`:'';
     el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
-      ${me.isTeacher?`<button class="station-edit" data-sidx="${idx}" title="Rename station">✎</button>`:''}
+      ${locked?'<span class="station-lock">🔒</span>':''}
+      ${me.isTeacher?`<button class="station-edit" data-sidx="${idx}" title="Rename / edit links">✎</button>`:''}
+      <div class="station-zone">${zone.icon} ${esc(zone.name)}</div>
       <div class="station-kicker">${stationKicker(idx,cfg.numStations)}</div>
       <div class="station-label">${esc(stationLabel(idx,cfg.numStations))}</div>
+      ${docHtml}
       <div class="station-occ">${chips}</div>`;
-    if(!me.isTeacher){el.onclick=()=>openTask(idx,false,null);}
+    if(!me.isTeacher){
+      if(locked){el.onclick=()=>{
+        const need=stationLabel(idx-1,cfg.numStations);
+        toast('🔒 Finish "'+need+'" first to unlock this station.');
+      };}
+      else el.onclick=()=>openTask(idx,false,null);
+    }
     else{
       const eb=el.querySelector('.station-edit');
-      if(eb)eb.onclick=e=>{e.stopPropagation();renameStation(idx);};
+      if(eb)eb.onclick=e=>{e.stopPropagation();editStation(idx);};
       el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
     }
     floor.appendChild(el);
@@ -1092,7 +1425,8 @@ async function refresh(){
     const hasHelp=me.isTeacher&&occ.some(s=>s.status==='help');
     const el=document.createElement('div');
     el.className='station is-bonus'+(hasHelp?' has-help':'');
-    const bp=bonusPos(bi);
+    const bz=bonusZone(bi,bonusStations.length);
+    const bp=anchorFromCentre(bz.cx,bz.cy);
     el.style.left=bp[0]+'%'; el.style.top=bp[1]+'%';
     el.style.borderTopColor='var(--purple)';
     const chips=occ.map(s=>{
@@ -1102,12 +1436,18 @@ async function refresh(){
       return `<span class="chip chip-${st}${mine}${clk}">${esc(s.name)}</span>`;
     }).join('')||'<span style="font-size:10px;opacity:.3">empty</span>';
     const taskPreview=b.task?`<div class="station-task-preview">${esc(b.task)}</div>`:'';
+    const bdocs=Array.isArray(b.docs)?b.docs:[];
+    const bdocHtml=bdocs.length?`<div class="station-docs">${bdocs.slice(0,2).map(d=>
+      `<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
+    ).join('')}${bdocs.length>2?`<span class="station-doc-link" style="opacity:.6">+${bdocs.length-2} more</span>`:''}</div>`:'';
     const delBtn=me.isTeacher?`<button class="station-del" data-bid="${b.id}" title="Remove bonus station">✕</button>`:'';
     el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
       ${delBtn}
+      <div class="station-zone">${bz.icon} ${esc(bz.name)}</div>
       <div class="station-kicker">✨ BONUS STATION</div>
       <div class="station-label">${esc(b.name)}</div>
       ${taskPreview}
+      ${bdocHtml}
       <div class="station-occ">${chips}</div>`;
     if(!me.isTeacher){el.onclick=()=>openTask(b.id,true,b);}
     else{
@@ -1119,19 +1459,35 @@ async function refresh(){
   });
 }
 
-/* ─── RENAME A STATION (teacher) ─── */
-async function renameStation(idx){
-  const cur=stationLabel(idx,cfg.numStations);
-  const def=defaultStationLabel(idx,cfg.numStations);
-  const v=prompt('Rename station '+idx+':\n(leave blank to restore the default "'+def+'")',cur);
-  if(v===null)return; // cancelled
-  cfg.stationNames=cfg.stationNames||{};
-  const name=v.trim().slice(0,40);
-  if(!name||name===def){delete cfg.stationNames[idx];}
-  else{cfg.stationNames[idx]=name;}
-  await sSet(K_CFG(),cfg);
-  refresh();
+/* ─── EDIT A STATION (teacher): rename + resource links ─── */
+let _editStationIdx=null;
+function editStation(idx){
+  _editStationIdx=idx;
+  $('#editStationSub').textContent='Station '+idx+' — rename and attach resource links students will see.';
+  $('#editStationName').value=stationLabel(idx,cfg.numStations);
+  const rows=$('#editDocRows'); rows.innerHTML='';
+  const docs=docsFor(idx);
+  if(docs.length)docs.forEach(d=>makeDocRow(rows,d.url));
+  else makeDocRow(rows,'');
+  $('#editStationModal').classList.remove('hide');
+  setTimeout(()=>$('#editStationName').focus(),50);
 }
+$('#editAddDoc').onclick=()=>makeDocRow($('#editDocRows'),'');
+$('#cancelEditStationBtn').onclick=()=>{$('#editStationModal').classList.add('hide');_editStationIdx=null;};
+$('#saveEditStationBtn').onclick=async()=>{
+  const idx=_editStationIdx; if(idx==null)return;
+  const def=defaultStationLabel(idx,cfg.numStations);
+  const name=$('#editStationName').value.trim().slice(0,40);
+  cfg.stationNames=cfg.stationNames||{};
+  if(!name||name===def)delete cfg.stationNames[idx]; else cfg.stationNames[idx]=name;
+  cfg.stationDocs=cfg.stationDocs||{};
+  const docs=readDocRows($('#editDocRows')).slice(0,8);
+  if(docs.length)cfg.stationDocs[idx]=docs; else delete cfg.stationDocs[idx];
+  await sSet(K_CFG(),cfg);
+  $('#editStationModal').classList.add('hide');
+  _editStationIdx=null;
+  refresh();
+};
 
 /* ─── GO TO INVITED STATION ─── */
 async function goToInvite(bonusId){
@@ -1162,6 +1518,12 @@ async function logMove(from,to){
 
 async function openTask(idx,isBonus,bonusData){
   const rec=await sGet(kStu(me.name));
+  // Sequential gating — block opening a station that isn't unlocked yet.
+  if(!isBonus&&cfg.sequential&&!isStationUnlocked(idx,rec)){
+    const need=stationLabel(idx-1,cfg.numStations);
+    toast('🔒 Finish "'+need+'" first to unlock this station.');
+    return;
+  }
   if(rec&&rec.station&&rec.station!==idx){
     const fromLabel=labelFor(rec.station);
     const toLabel=isBonus?bonusData.name:stationLabel(idx,cfg.numStations);
@@ -1179,6 +1541,15 @@ async function openTask(idx,isBonus,bonusData){
   const taskText=isBonus&&bonusData.task?bonusData.task:null;
   if(taskText){$('#dockTaskText').textContent=taskText;$('#dockTaskCard').classList.remove('hide');}
   else{$('#dockTaskCard').classList.add('hide');}
+  // Resource links
+  const docs=docsFor(idx,bonusData);
+  const dd=$('#dockDocs');
+  if(docs.length){
+    $('#dockDocsList').innerHTML=docs.map(d=>
+      `<a href="${esc(d.url)}" target="_blank" rel="noopener">📄 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
+    ).join('');
+    dd.classList.remove('hide');
+  } else dd.classList.add('hide');
   const sameStation=rec&&rec.station===idx;
   const keepCard=sameStation?(rec.card||'none'):'none';
   const keepStatus=(sameStation&&rec.status==='done')?'done':'busy';
@@ -1201,24 +1572,48 @@ function paintBanner(status,card){
   b.textContent=msg;
 }
 
-async function save(station,status,card){await sSet(kStu(me.name),{name:me.name,station,status,card:card||'none',ts:Date.now()});}
-async function currentRec(){return await sGet(kStu(me.name))||{station:current.idx,status:'busy',card:'none'};}
+async function save(station,status,card){
+  // Preserve the student's completed-station list (drives sequential unlocks).
+  const prev=await sGet(kStu(me.name));
+  const done=(prev&&Array.isArray(prev.done))?prev.done.slice():[];
+  await sSet(kStu(me.name),{name:me.name,station,status,card:card||'none',done,ts:Date.now()});
+}
+async function currentRec(){return await sGet(kStu(me.name))||{station:current.idx,status:'busy',card:'none',done:[]};}
+
+// Mark a numbered station as completed so the next one unlocks.
+async function markDone(station){
+  const prev=await sGet(kStu(me.name))||{name:me.name};
+  const done=Array.isArray(prev.done)?prev.done.slice():[];
+  if(typeof station==='number'&&!done.includes(station))done.push(station);
+  prev.name=me.name; prev.station=station; prev.status='done'; prev.card=prev.card||'none';
+  prev.done=done; prev.ts=Date.now();
+  await sSet(kStu(me.name),prev);
+}
 
 $('#aWork').onclick   =async()=>{const r=await currentRec();await save(current.idx,'busy',r.card);paintBanner('busy',r.card);refresh();};
 $('#aHelp').onclick   =async()=>{const r=await currentRec();await save(current.idx,'help',r.card);paintBanner('help',r.card);refresh();};
 $('#aCardMe').onclick =async()=>{const r=await currentRec();await save(current.idx,r.status,'me');paintBanner(r.status,'me');refresh();};
 $('#aCardGroup').onclick=async()=>{const r=await currentRec();await save(current.idx,r.status,'group');paintBanner(r.status,'group');refresh();};
-$('#aDone').onclick   =async()=>{const r=await currentRec();await save(current.idx,'done',r.card);paintBanner('done',r.card);refresh();};
+$('#aDone').onclick   =async()=>{
+  const r=await currentRec();
+  await markDone(current.idx);
+  paintBanner('done',r.card);
+  if(cfg.sequential&&typeof current.idx==='number'&&current.idx<cfg.numStations){
+    toast('✅ Finished! "'+stationLabel(current.idx+1,cfg.numStations)+'" is now unlocked.');
+  }
+  refresh();
+};
 $('#aNext').onclick   =()=>{closeDock();refresh();};
 $('#aLeave').onclick  =async()=>{
   const rec=await sGet(kStu(me.name));
   if(rec&&rec.station===current.idx){
     await logMove(rec.station,null);
-    await sSet(kStu(me.name),{name:me.name,station:null,status:'idle',card:'none',ts:Date.now()});
+    const done=(rec&&Array.isArray(rec.done))?rec.done:[];
+    await sSet(kStu(me.name),{name:me.name,station:null,status:'idle',card:'none',done,ts:Date.now()});
   }
   closeDock();refresh();
 };
-function closeDock(){$('#taskDock').classList.add('hide');document.body.classList.remove('docked','station-min');}
+function closeDock(){$('#taskDock').classList.add('hide');$('#dockDocs').classList.add('hide');document.body.classList.remove('docked','station-min');}
 $('#minBtn').onclick=()=>{const on=document.body.classList.toggle('station-min');$('#minBtn').textContent=on?'▣ Expand':'— Minimise';};
 
 /* ─── CHAT ─── */
